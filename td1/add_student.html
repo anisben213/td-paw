@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Add Student - TD1</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="navbar">
+  <a href="index.html">Home</a>
+  <a href="attendance.html">Attendance List</a>
+  <a href="add_student.html">Add Student</a>
+  <a href="#">Reports</a>
+  <a href="#">Logout</a>
+</nav>
+<main>
+  <h1>Ajouter un étudiant</h1>
+  <form id="addStudent" action="#" method="post" novalidate>
+    <label>Student ID <input name="student_id" required pattern="\d+"></label>
+    <label>Last Name <input name="last_name" required pattern="[A-Za-zÀ-ÿ\s-]+"></label>
+    <label>First Name <input name="first_name" required pattern="[A-Za-zÀ-ÿ\s-]+"></label>
+    <label>Email <input name="email" type="email" required></label>
+    <button type="submit">Submit</button>
+  </form>
+  <div id="msg" aria-live="polite"></div>
+  <script>
+    document.getElementById('addStudent').addEventListener('submit', function(e){
+      e.preventDefault();
+      document.getElementById('msg').textContent = 'Étudiant ajouté (simulation).';
+    });
+  </script>
+</main>
+</body>
+</html>

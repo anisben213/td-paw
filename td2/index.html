@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TD2 - JS & jQuery</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <h1>TD2 - Attendance (JS & jQuery)</h1>
+  <button id="showReport">Show Report</button>
+  <button id="highlightExcellent">Highlight Excellent Students</button>
+  <button id="resetColors">Reset Colors</button>
+  <input id="searchName" placeholder="Search by Name">
+  <p id="sortMode">Not sorted</p>
+  <table id="attTable" border="1">
+    <thead>
+      <tr>
+        <th>Last Name</th><th>First Name</th>
+        <th>S1</th><th>P1</th><th>S2</th><th>P2</th><th>S3</th><th>P3</th><th>S4</th><th>P4</th><th>S5</th><th>P5</th><th>S6</th><th>P6</th>
+        <th>Absences</th><th>Participation</th><th>Message</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Ahmed</td><td>Sara</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td></td><td></td><td></td></tr>
+      <tr><td>Yacine</td><td>Ali</td><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td></td><td></td><td></td></tr>
+      <tr><td>Houcine</td><td>Rania</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <canvas id="chart" style="max-width:600px"></canvas>
+  <script>
+    function calculate() {
+      $('#attTable tbody tr').each(function(){
+        var cells = $(this).find('td');
+        var abs=0, par=0;
+        // sessions are columns 2,4,6,8,10,12 (zero-based after name cols)
+        var idx = 2;
+        for(var s=0;s<6;s++){
+          var present = parseInt(cells.eq(idx + s*2).text())||0;
+          var part = parseInt(cells.eq(idx + s*2 +1).text())||0;
+          if(!present) abs++;
+          if(part) par++;
+        }
+        cells.eq(14).text(abs + ' Abs');
+        cells.eq(15).text(par + ' Par');
+        var msg = '';
+        if(abs < 3) { $(this).css('background','#c8f7c5'); msg='Good attendance - Excellent participation'; }
+        else if(abs <=4) { $(this).css('background','#fff3b0'); msg='Warning - attendance low'; }
+        else { $(this).css('background','#ffb0b0'); msg='Excluded - too many absences'; }
+        cells.eq(16).text(msg);
+      });
+    }
+    $(function(){
+      calculate();
+      // hover highlight
+      $('#attTable tbody').on('mouseenter','tr', function(){ $(this).addClass('hover'); }).on('mouseleave','tr', function(){ $(this).removeClass('hover'); });
+      $('#attTable tbody').on('click','tr', function(){ alert($(this).find('td').eq(0).text() + ' ' + $(this).find('td').eq(1).text() + '\n' + $(this).find('td').eq(14).text()); });
+      // Highlight excellent
+      $('#highlightExcellent').on('click', function(){
+        $('#attTable tbody tr').each(function(){
+          var absText = $(this).find('td').eq(14).text(); var abs = parseInt(absText)||0;
+          if(abs < 3) $(this).fadeOut(200).fadeIn(800);
+        });
+      });
+      $('#resetColors').on('click', function(){ $('#attTable tbody tr').css('background',''); });
+      // Search by name
+      $('#searchName').on('input', function(){
+        var q = $(this).val().toLowerCase();
+        $('#attTable tbody tr').each(function(){
+          var last = $(this).find('td').eq(0).text().toLowerCase();
+          var first = $(this).find('td').eq(1).text().toLowerCase();
+          $(this).toggle(last.includes(q) || first.includes(q));
+        });
+      });
+      // Sorting buttons
+      $('<button id="sortAbs">Sort by Absences (Asc)</button><button id="sortPar">Sort by Participation (Desc)</button>').insertAfter('#attTable');
+      $('#sortAbs').on('click', function(){
+        var rows = $('#attTable tbody tr').get();
+        rows.sort(function(a,b){
+          var aa = parseInt($(a).find('td').eq(14).text())||0;
+          var bb = parseInt($(b).find('td').eq(14).text())||0;
+          return aa - bb;
+        });
+        $.each(rows, function(i,tr){ $('#attTable tbody').append(tr); });
+        $('#sortMode').text('Currently sorted by absences (ascending)');
+      });
+      $('#sortPar').on('click', function(){
+        var rows = $('#attTable tbody tr').get();
+        rows.sort(function(a,b){
+          var aa = parseInt($(a).find('td').eq(15).text())||0;
+          var bb = parseInt($(b).find('td').eq(15).text())||0;
+          return bb - aa;
+        });
+        $.each(rows, function(i,tr){ $('#attTable tbody').append(tr); });
+        $('#sortMode').text('Currently sorted by participation (descending)');
+      });
+      // Show report with Chart.js
+      $('#showReport').on('click', function(){
+        var total = $('#attTable tbody tr').length;
+        var presentCount = 0, participating = 0;
+        $('#attTable tbody tr').each(function(){
+          var presentThis = 0;
+          for(var i=2;i<14;i+=2) presentThis += parseInt($(this).find('td').eq(i).text())||0;
+          if(presentThis > 0) presentCount++;
+          participating += parseInt($(this).find('td').eq(15).text())||0;
+        });
+        var ctx = document.getElementById('chart').getContext('2d');
+        if(window._reportChart) window._reportChart.destroy();
+        window._reportChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Total students','Marked present (any)','Total participations'],
+            datasets: [{ label: 'Report', data: [total, presentCount, participating] }]
+          }
+        });
+      });
+    });
+  </script>
+  <style>
+    table{border-collapse:collapse;margin-top:8px}
+    td, th{padding:6px;border:1px solid #ccc}
+    tr.hover{outline:3px solid #bde}
+  </style>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TD1 - Système de présence</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html">Home</a>
+    <a href="attendance.html">Attendance List</a>
+    <a href="add_student.html">Add Student</a>
+    <a href="#">Reports</a>
+    <a href="#">Logout</a>
+  </nav>
+  <main>
+    <h1>Liste de présence (exemple)</h1>
+    <table class="attendance">
+      <thead>
+        <tr>
+          <th>Student ID</th><th>Last Name</th><th>First Name</th><th>Course</th><th>Session date</th><th>Present</th><th>Participated</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>101</td><td>Ahmed</td><td>Sara</td><td>AWP</td><td>2025-11-01</td><td>✓</td><td>✓</td>
+        </tr>
+        <tr>
+          <td>102</td><td>Yacine</td><td>Ali</td><td>AWP</td><td>2025-11-01</td><td></td><td>✓</td>
+        </tr>
+        <tr>
+          <td>103</td><td>Houcine</td><td>Rania</td><td>AWP</td><td>2025-11-01</td><td>✓</td><td></td>
+        </tr>
+      </tbody>
+    </table>
+    <section class="mobile-first">
+      <h2>Approche Mobile First</h2>
+      <p>Concevoir d'abord pour petits écrans puis adapter avec media queries. (Voir README pour bonnes pratiques)</p>
+    </section>
+  </main>
+</body>
+</html>

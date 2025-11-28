@@ -1,0 +1,13 @@
+/* Mobile-first styles */
+:root{font-family:system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+body{margin:0;padding:0;color:#111;background:#f7f7f7}
+.navbar{display:flex;gap:8px;padding:12px;background:#222;color:#fff;overflow:auto}
+.navbar a{color:#fff;text-decoration:none;padding:8px;border-radius:6px}
+main{padding:12px}
+table.attendance{width:100%;border-collapse:collapse;background:#fff}
+table.attendance th, table.attendance td{padding:8px;border:1px solid #ddd;text-align:left}
+/* larger screens */
+@media(min-width:720px){
+  .navbar{justify-content:center}
+  main{max-width:900px;margin:0 auto}
+}
